@@ -1,9 +1,7 @@
-// Seleciona os elementos da pagina
 const formProduto = document.getElementById('formProduto');
 const listaProdutos = document.getElementById('listaProdutos');
 const mensagem = document.getElementById('mensagem');
 
-// Funcao para mostrar mensagens
 function mostrarMensagem(texto) {
     mensagem.textContent = texto;
 
@@ -12,7 +10,6 @@ function mostrarMensagem(texto) {
     }, 3000);
 }
 
-// Funcao para consultar os produtos
 async function carregarProdutos() {
 
     try {
@@ -36,8 +33,6 @@ async function carregarProdutos() {
             nome.textContent = produto.nome;
             categoria.textContent = produto.categoria;
             quantidade.textContent = produto.quantidade;
-
-            // Botao de entrada
             const botaoEntrada = document.createElement('button');
 
             botaoEntrada.textContent = 'Entrada';
@@ -46,8 +41,6 @@ async function carregarProdutos() {
             botaoEntrada.addEventListener('click', () => {
                 movimentarProduto(produto.id, 'entrada');
             });
-
-            // Botao de saida
             const botaoSaida = document.createElement('button');
 
             botaoSaida.textContent = 'Saida';
@@ -73,8 +66,6 @@ async function carregarProdutos() {
         mostrarMensagem('Erro ao carregar os produtos.');
     }
 }
-
-// Funcao para cadastrar produto
 formProduto.addEventListener('submit', async (evento) => {
 
     evento.preventDefault();
@@ -126,8 +117,6 @@ formProduto.addEventListener('submit', async (evento) => {
     }
 
 });
-
-// Funcao para registrar entrada ou saida
 async function movimentarProduto(id, tipo) {
 
     const quantidade = Number(
