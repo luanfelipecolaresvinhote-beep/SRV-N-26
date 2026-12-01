@@ -3,29 +3,15 @@ import initSqlJs from 'sql.js';
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
-
-// Configuracoes iniciais
 const app = express();
 const PORT = process.env.PORT || 3000;
-
-// Caminho da pasta do projeto
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
-
-// Caminho do banco de dados
 const DB_PATH = process.env.DATABASE_PATH ||
   path.join(__dirname, 'data', 'estoque.sqlite');
-
-// Permite receber dados em JSON
 app.use(express.json());
-
-// Disponibiliza os arquivos do front-end
 app.use(express.static(path.join(__dirname, 'public')));
-
-// Variavel que armazenara o banco
 let db;
-
-// Funcao para salvar o banco no arquivo
 function salvarBanco() {
   const dados = db.export();
 
@@ -35,8 +21,6 @@ function salvarBanco() {
 
   fs.writeFileSync(DB_PATH, Buffer.from(dados));
 }
-
-// Funcao para consultar todos os produtos
 function consultarProdutos() {
   const consulta = db.prepare(
     'SELECT * FROM produtos ORDER BY id DESC'
@@ -52,8 +36,6 @@ function consultarProdutos() {
 
   return produtos;
 }
-
-// Rota inicial da API
 app.get('/api/produtos', (req, res) => {
   try {
     const produtos = consultarProdutos();
@@ -64,8 +46,6 @@ app.get('/api/produtos', (req, res) => {
     });
   }
 });
-
-// Cadastrar produto
 app.post('/api/produtos', (req, res) => {
   try {
     const { nome, categoria, quantidade } = req.body;
@@ -101,8 +81,6 @@ app.post('/api/produtos', (req, res) => {
     });
   }
 });
-
-// Registrar entrada ou saida
 app.post('/api/produtos/:id/movimentacao', (req, res) => {
   try {
     const id = Number(req.params.id);
@@ -121,8 +99,6 @@ app.post('/api/produtos/:id/movimentacao', (req, res) => {
         mensagem: 'Dados da movimentacao invalidos.'
       });
     }
-
-    // Verifica se o produto existe
     const produto = db.exec(
       'SELECT id FROM produtos WHERE id = ' + id
     );
@@ -132,11 +108,7 @@ app.post('/api/produtos/:id/movimentacao', (req, res) => {
         mensagem: 'Produto nao encontrado.'
       });
     }
-
-    // Define o valor da movimentacao
     const valor = tipo === 'entrada' ? qtd : -qtd;
-
-    // Atualiza somente se o estoque nao ficar negativo
     db.run(
       `UPDATE produtos
        SET quantidade = quantidade + ?
@@ -163,8 +135,6 @@ app.post('/api/produtos/:id/movimentacao', (req, res) => {
     });
   }
 });
-
-// Inicializacao do servidor e banco
 async function iniciarServidor() {
   try {
     const SQL = await initSqlJs({
@@ -177,16 +147,12 @@ async function iniciarServidor() {
           arquivo
         )
     });
-
-    // Verifica se o banco ja existe
     if (fs.existsSync(DB_PATH)) {
       const arquivo = fs.readFileSync(DB_PATH);
       db = new SQL.Database(new Uint8Array(arquivo));
     } else {
       db = new SQL.Database();
     }
-
-    // Cria a tabela de produtos
     db.run(`
       CREATE TABLE IF NOT EXISTS produtos (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -195,11 +161,7 @@ async function iniciarServidor() {
         quantidade INTEGER NOT NULL CHECK (quantidade >= 0)
       )
     `);
-
-    // Salva a estrutura inicial do banco
     salvarBanco();
-
-    // Inicia o servidor
     app.listen(PORT, '0.0.0.0', () => {
       console.log(`Servidor rodando na porta ${PORT}`);
     });
